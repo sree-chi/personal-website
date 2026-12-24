@@ -51,7 +51,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 .site-shell:has(.section-container)::before {
   background-image: linear-gradient(90deg, rgba(10,23,36,.57), rgba(10,23,36,.23)), linear-gradient(0deg, rgba(8,20,32,.50), rgba(12,24,37,.28)), url('/foellinger.jpg');
 }
-.site-header, .hero-sections button, .contact-link, .experience-card, .research-card, .project-card, .section-icon, .research-icon, .glass-modal {
+.site-header, .hero-sections button, .contact-link, .experience-card, .research-card, .project-card, .glass-modal {
   background: var(--glass-light), var(--surface);
   border: 1px solid var(--line);
   box-shadow: var(--glass-shadow);
@@ -93,13 +93,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 .section-container { max-width: 1140px; margin: 0 auto; padding: 64px 36px 80px; animation: reveal .3s ease both; }
 @keyframes reveal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 .section-heading { margin-bottom: 38px; text-shadow: 0 2px 16px #0006; }
-.section-icon { display: inline-flex; color: var(--accent); padding: 12px; border-radius: 17px; margin-bottom: 18px; }
-.section-heading h1 { font-family: var(--display); font-size: clamp(38px, 6.5vw, 80px); line-height: 1.12; letter-spacing: -.025em; font-weight: 400; margin-bottom: 16px; }
-.section-heading p { color: var(--muted); font-size: 18px; max-width: 700px; line-height: 1.6; }
+.section-heading h1 { font-family: var(--display); font-size: clamp(38px, 6.5vw, 80px); line-height: 1.12; letter-spacing: -.025em; font-weight: 400; }
 .experience-list, .research-list { display: grid; gap: 16px; }
 .experience-card, .research-card { display: grid; gap: 28px; padding: 28px; border-radius: 28px; background-color: rgba(18,37,58,.48); }
 .experience-card { grid-template-columns: 185px 1fr; }
-.research-card { grid-template-columns: 64px 1fr; width: 100%; text-align: left; transition: transform .2s, background-color .2s, border-color .2s; }
+.research-card { grid-template-columns: 1fr; width: 100%; text-align: left; transition: transform .2s, background-color .2s, border-color .2s; }
 .research-card:hover { transform: translateY(-3px); border-color: var(--glass-edge); background-color: rgba(18,37,58,.37); }
 .research-card .card-title-row { margin-bottom: 9px; }
 .research-card .card-title-row h2 { margin-bottom: 0; }
@@ -109,7 +107,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 .research-content .card-subtitle { margin: 0 0 8px; }
 .research-content > p:not(.card-subtitle), .experience-card p:not(.card-subtitle), .project-card p { color: var(--muted); line-height: 1.65; font-size: 15px; }
 .research-content h2 { margin-bottom: 12px; }
-.research-icon { width: 60px; height: 60px; display: grid; place-items: center; border-radius: 19px; color: var(--accent); background-color: #ffffff13; }
 .detail-list { list-style: disc; padding-left: 20px; color: var(--muted); font-size: 15px; line-height: 1.65; margin: 16px 0; display: grid; gap: 7px; }
 .detail-list li::marker { color: var(--accent); }
 .tags { display: flex; flex-wrap: wrap; gap: 7px; }

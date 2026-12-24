@@ -1,5 +1,4 @@
 ﻿import { useState } from 'react';
-import { Briefcase, Code, Microscope } from 'lucide-react';
 
 import projects from './data/projects';
 import research from './data/research';
@@ -49,7 +48,7 @@ const Portfolio = () => {
             <div className="section-container" key={activeSection}>
               {activeSection === 'internships' && (
                 <section className="portfolio-section">
-                  <SectionHeader icon={<Briefcase />} title="Internships" description="Engineering experience across applied AI, computer vision, and full-stack software." />
+                  <SectionHeader title="Internships" />
                   <div className="experience-list">
                     <ExperienceCard
                       role="Software Engineering Intern"
@@ -105,7 +104,7 @@ const Portfolio = () => {
 
               {activeSection === 'projects' && (
                 <section className="portfolio-section">
-                  <SectionHeader icon={<Code />} title="Projects" description="A selection of systems and tools I have built." />
+                  <SectionHeader title="Projects" />
                   <div className="project-grid">
                     {projects.map(project => (
                       <ProjectCard
@@ -122,7 +121,7 @@ const Portfolio = () => {
 
               {activeSection === 'research' && (
                 <section className="portfolio-section">
-                  <SectionHeader icon={<Microscope />} title="Research" description="Quantum algorithms and computational research at the University of Illinois Urbana-Champaign." />
+                  <SectionHeader title="Research" />
                   <div className="research-list">
                     {research.map(entry => (
                       <ResearchCard key={entry.id} entry={entry} onClick={() => setSelectedDetail(entry)} />
