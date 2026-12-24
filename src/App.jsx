@@ -1,18 +1,15 @@
-import { useState, useEffect, useRef } from 'react';
-import { Briefcase, Code, Users } from 'lucide-react';
+﻿import { useState } from 'react';
+import { Briefcase, Code, Microscope } from 'lucide-react';
 
 import projects from './data/projects';
+import research from './data/research';
 
 import NavHero from './components/NavHero';
 import SectionHeader from './components/SectionHeader';
-import SectionDivider from './components/SectionDivider';
 import ExperienceCard from './components/ExperienceCard';
 import ProjectCard from './components/ProjectCard';
 import ProjectModal from './components/ProjectModal';
-import ClubCard from './components/ClubCard';
-import QuantumTransition from './components/QuantumTransition';
-import IntroAnimation from './components/IntroAnimation';
-import CardDetailPanel from './components/CardDetailPanel';
+import ResearchCard from './components/ResearchCard';
 
 
 
@@ -20,117 +17,40 @@ import CardDetailPanel from './components/CardDetailPanel';
    Main Portfolio Component
 ───────────────────────────────────────────────── */
 const Portfolio = () => {
-  // Intro animation — skip if already played this session
-  const [introComplete, setIntroComplete] = useState(
-    () => sessionStorage.getItem('introPlayed') === '1'
-  );
-  const handleIntroComplete = () => {
-    sessionStorage.setItem('introPlayed', '1');
-    setIntroComplete(true);
-  };
-
   const [activeSection, setActiveSection] = useState('home');
-  const [selectedProject, setSelectedProject] = useState(null);
-  const [langIndex, setLangIndex] = useState(0);
-  const [hoveredCard, setHoveredCard] = useState(null); // { title, subtitle, bullets }
-
-  // Quantum transition state
-  const [isTransitioning, setIsTransitioning] = useState(false);
-  const [transitionSource, setTransitionSource] = useState('home');
-  const [transitionTarget, setTransitionTarget] = useState(null);
-
-  // Whether the nav should be in compact (top-bar) mode
-  const isCompact = activeSection !== 'home' || isTransitioning;
-
-  // Language cycling — only when nav is compact
-  useEffect(() => {
-    if (!isCompact) { setLangIndex(0); return; }
-    const interval = setInterval(() => setLangIndex(prev => (prev + 1) % 2), 2000); // Telugu ↔ English
-    return () => clearInterval(interval);
-  }, [isCompact]);
+  const [selectedDetail, setSelectedDetail] = useState(null);
+  const isCompact = activeSection !== 'home';
 
   const handleNavClick = (section) => {
-    if (section === activeSection || isTransitioning) return;
-
-    setTransitionSource(activeSection);
-    setTransitionTarget(section);
-    setIsTransitioning(true);
-
-    // Only skip the timeout when going TO home — IntroAnimation's onComplete handles it.
-    // All other transitions (home→section, section→section) use the 2500ms Bloch sphere timeout.
-    if (section !== 'home') {
-      setTimeout(() => {
-        setActiveSection(section);
-        setIsTransitioning(false);
-        setTransitionTarget(null);
-      }, 1800);
-    }
+    setActiveSection(section);
+    window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
-  const contentRef = useRef(null);
-
-  // Determine which transition overlay to show
-  const isHomeTrans = transitionTarget === 'home';
-  const showDotTrans = isTransitioning && isHomeTrans;
-  const showBlochTrans = isTransitioning && !isHomeTrans;
+  const handlePointerMove = (event) => {
+    if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+    const target = event.target.closest('button, a, .experience-card');
+    if (!target) return;
+    const bounds = target.getBoundingClientRect();
+    target.style.setProperty('--glow-x', `${event.clientX - bounds.left}px`);
+    target.style.setProperty('--glow-y', `${event.clientY - bounds.top}px`);
+  };
 
   return (
     <>
-      {!introComplete && <IntroAnimation onComplete={handleIntroComplete} />}
-      <div
-        className="min-h-screen text-[#f0ede8] font-sans overflow-x-hidden"
-        style={{
-          background: '#080813',
-          // Subtle violet nebula radial behind the hero
-          backgroundImage: 'radial-gradient(ellipse 80% 60% at 50% -10%, rgba(124,58,237,0.18) 0%, transparent 70%)',
-          fontFamily: "'Space Grotesk', 'Noto Sans Telugu', system-ui, sans-serif",
-        }}
-      >
-
-        {/* ── Nav / Hero ─────────────────────────── */}
+      <div className={`site-shell${isCompact ? '' : ' home-page'}`} onPointerMove={handlePointerMove}>
         <NavHero
           isCompact={isCompact}
           activeSection={activeSection}
-          langIndex={langIndex}
           onNavClick={handleNavClick}
-          isTransitioning={isTransitioning}
         />
 
-        {/* ── Home transition: particle dot animation ── */}
-        {showDotTrans && (
-          <IntroAnimation
-            fast
-            onComplete={() => {
-              setActiveSection(transitionTarget ?? 'home');
-              setIsTransitioning(false);
-              setTransitionTarget(null);
-            }}
-          />
-        )}
-
-        {/* ── Section→section: Bloch sphere ────────── */}
-        {showBlochTrans && (
-          <QuantumTransition source={transitionSource} target={transitionTarget} />
-        )}
-
-        {/* ── Main Content ────────────────────────── */}
-        <main
-          ref={contentRef}
-          className="relative z-10"
-          style={{ paddingTop: isCompact ? '5rem' : '100vh' }}
-        >
-
-          {/* ── SECTION content ──────────────────── */}
-          {isCompact && !isTransitioning && (
-            <div
-              className="container mx-auto px-6 pt-10 pb-24 max-w-5xl"
-              style={{ animation: 'fadeSlideIn 0.5s ease forwards' }}
-            >
-              {/* Internships */}
+        <main className="site-main">
+          {isCompact && (
+            <div className="section-container" key={activeSection}>
               {activeSection === 'internships' && (
-                <section className="mb-24">
-                  <SectionHeader icon={<Briefcase className="text-amber-400" />} title="Internships" />
-                  <div className="grid gap-8">
+                <section className="portfolio-section">
+                  <SectionHeader icon={<Briefcase />} title="Internships" description="Engineering experience across applied AI, computer vision, and full-stack software." />
+                  <div className="experience-list">
                     <ExperienceCard
                       role="Software Engineering Intern"
                       company="CarMax"
@@ -138,11 +58,10 @@ const Portfolio = () => {
                       description=""
                       skills={['Azure', 'React', 'Python', 'APIs', 'REST']}
                       bullets={[
-                        "Analyzed user experiences and modified CarMax's online Sell My Car pipeline to increase user retention and engagement - ultimately improving totals by \$60 million of online appraisals annually",
+                        "Analyzed user experiences and modified CarMax's online Sell My Car pipeline to increase user retention and engagement - ultimately improving totals by $60 million of online appraisals annually",
                         "Constructed, trained, and tested client-side (sub-200 ms) machine learning and deep learning blur detection models to improve buyer-side efficiency in appraising submitted images",
                         "Won 3rd place out of 37 competing teams at the CarMax company-wide hackathon, by developing an Azure-powered application that tracks store shipments and alerts in-store employees of real-time supply issues"
                       ]}
-                      onHoverChange={setHoveredCard}
                     />
                     <ExperienceCard
                       role="Computer Vision Research Intern"
@@ -155,7 +74,6 @@ const Portfolio = () => {
                         "Improved OCR accuracy on historical scans, as measured by ~40% reduction in text misclassification across column boundaries, by masking and segmenting page regions using detected layout rules before OCR",
                         "Scaled document parsing pipeline, measured by consistent processing across multi-decade newspaper scans, by integrating OpenCV-based vision preprocessing with PaddleOCR for text–image–layout association"
                       ]}
-                      onHoverChange={setHoveredCard}
                     />
                     <ExperienceCard
                       role="Software Development Intern"
@@ -168,7 +86,6 @@ const Portfolio = () => {
                         "Accelerated ward-based data retrieval as measured by a 40% reduction in load times, by implementing optimized Firestore indexes and RESTful endpoints",
                         "Scaled reporting capabilities as measured by a 99% system uptime across 6 categories, by designing a secure data pipeline with environment-safe Firebase configurations"
                       ]}
-                      onHoverChange={setHoveredCard}
                     />
                     <ExperienceCard
                       role="AI Engineering Intern"
@@ -180,73 +97,49 @@ const Portfolio = () => {
                         "Delivered accelerated AI-driven question answering, as measured by roughly 200% gains in response efficiency, by deploying Retrieval-Augmented Generation (RAG) pipelines and refined prompt optimization techniques",
                         "Enabled over 10+ end-to-end business workflow automation for 20+ corporate clients by leveraging LLM APIs integrated with retrieval systems and structured prompting frameworks",
                       ]}
-                      onHoverChange={setHoveredCard}
                     />
                   </div>
                 </section>
               )}
 
-              {/* Projects */}
+
               {activeSection === 'projects' && (
-                <section className="mb-24">
-                  <SectionHeader icon={<Code className="text-amber-400" />} title="Projects" />
-                  <div className="grid md:grid-cols-2 gap-6">
+                <section className="portfolio-section">
+                  <SectionHeader icon={<Code />} title="Projects" description="A selection of systems and tools I have built." />
+                  <div className="project-grid">
                     {projects.map(project => (
                       <ProjectCard
                         key={project.id}
                         project={project}
-                        onClick={() => setSelectedProject(project)}
+                        onClick={() => setSelectedDetail(project)}
                       />
                     ))}
                   </div>
                 </section>
               )}
 
-              {/* Research */}
+
+
               {activeSection === 'research' && (
-                <section className="mb-24">
-                  <SectionHeader icon={<Users className="text-amber-400" />} title="Research" />
-                  <div className="grid gap-6">
-                    <ClubCard
-                      name="Computer Science Society"
-                      role="President"
-                      date="Sept 2023 – Present"
-                      description="Organized weekly technical workshops attended by 50+ students. Led a team of 10 officers to host the annual university Hackathon with over 500 participants and $10k in sponsorship."
-                      bullets={[]}
-                      onHoverChange={setHoveredCard}
-                    />
-                    <ClubCard
-                      name="Robotics Team"
-                      role="Lead Programmer"
-                      date="Jan 2022 – May 2023"
-                      description="Designed the autonomous navigation system for the competition rover. Implemented PID controllers for precise arm movement and computer vision for object detection."
-                      bullets={[]}
-                      onHoverChange={setHoveredCard}
-                    />
+                <section className="portfolio-section">
+                  <SectionHeader icon={<Microscope />} title="Research" description="Quantum algorithms and computational research at the University of Illinois Urbana-Champaign." />
+                  <div className="research-list">
+                    {research.map(entry => (
+                      <ResearchCard key={entry.id} entry={entry} onClick={() => setSelectedDetail(entry)} />
+                    ))}
                   </div>
                 </section>
               )}
 
-              <footer className="text-center pt-12 text-[#6b6890] text-sm" style={{ borderTop: '1px solid #2a2a4a' }}>
-                <p>© {new Date().getFullYear()} Sreehaas Chinnala. Built with React.</p>
-              </footer>
             </div>
           )}
         </main>
+        <footer className="site-footer">
+          <span>© {new Date().getFullYear()} Sreehaas Chinnala</span>
+          <span className="photo-credit"><a href="https://commons.wikimedia.org/wiki/File:Foellinger_Auditorium_University_of_Illinois_at_Urbana-Champaign_from_mid-quad.jpg" target="_blank" rel="noopener noreferrer">Foellinger Auditorium by Beyond My Ken</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · Cropped and shaded for display</span>
+        </footer>
+        <ProjectModal project={selectedDetail} onClose={() => setSelectedDetail(null)} />
 
-        {/* ── Project Modal ────────────────────────── */}
-        <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
-
-        {/* ── Card Detail Panel (hover) ─────────────── */}
-        <CardDetailPanel card={hoveredCard} />
-
-        {/* ── Keyframe for content fade-in ─────────── */}
-        <style>{`
-        @keyframes fadeSlideIn {
-          from { opacity: 0; transform: translateY(16px); }
-          to   { opacity: 1; transform: translateY(0);    }
-        }
-      `}</style>
       </div>
     </>
   );
